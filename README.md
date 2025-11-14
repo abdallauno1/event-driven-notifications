@@ -1,53 +1,52 @@
-📘 Event-Driven Notification System
+📘 Event-Driven Notification System — Day 1
 
-A minimal event-driven architecture built with FastAPI, RabbitMQ, and a background Worker service.
-This project demonstrates how to decouple an API from processing logic using a message queue — the same pattern used in production systems for email sending, push notifications, background jobs, and high-volume event pipelines.
+A minimal event-driven architecture built using FastAPI, RabbitMQ, and a background Worker service.
+This project demonstrates how to decouple the API layer from processing logic using message queues — a common pattern in scalable backend systems.
 
-🚀 Architecture Overview
-Client → FastAPI → RabbitMQ → Worker → Notification Channel
+🚀 Day 1 — What’s Implemented
 
+Today’s work establishes the foundation of the system:
 
-FastAPI service (Producer)
-Accepts incoming notification requests and publishes them to RabbitMQ.
+✅ FastAPI Producer
 
-RabbitMQ Queue (Broker)
-Buffers notifications and decouples API from the worker.
+/notifications endpoint
 
-Worker service (Consumer)
-Listens for messages and processes them (simulated email/SMS sending).
+Publishes a message to a RabbitMQ queue
 
-🧱 Project Structure
-event-driven-notifications/
-│
-├── api/                  # FastAPI producer service
-│   ├── main.py
-│   ├── requirements.txt
-│   └── Dockerfile
-│
-├── worker/               # Consumer worker
-│   ├── worker.py
-│   ├── requirements.txt
-│   └── Dockerfile
-│
-├── docker-compose.yml    # Local orchestration
-└── README.md
+Fully containerized
 
-🐳 Run Locally with Docker
+✅ RabbitMQ Queue
 
-Make sure Docker is installed, then:
+Durable queue
+
+Handles incoming events asynchronously
+
+Accessible via management UI at http://localhost:15672 (guest/guest)
+
+✅ Worker Service (Consumer)
+
+Listens for messages
+
+Logs notifications as they are processed
+
+Simulates sending an email/SMS
+
+✅ Docker Compose
+
+One command starts the full stack:
 
 docker compose up --build
 
+🧱 Architecture Overview (Day 1)
+Client → FastAPI → RabbitMQ → Worker → (Simulated Notification)
 
-This will start:
 
-Service	URL / Port	Description
-API	http://localhost:8000
-	FastAPI producer
-RabbitMQ	http://localhost:15672
-	RabbitMQ admin panel (guest/guest)
-Worker	—	Background consumer
-📬 Send a test notification
+A diagram illustrating the flow is included in the repository (./docs/day1-diagram.png) and attached in the project details.
+
+📬 Test the System
+
+Send a sample notification:
+
 curl -X POST "http://localhost:8000/notifications" \
   -H "Content-Type: application/json" \
   -d '{
@@ -57,19 +56,7 @@ curl -X POST "http://localhost:8000/notifications" \
   }'
 
 
-Expected API response:
-
-{
-  "status": "queued",
-  "notification": {
-    "user_id": "user-123",
-    "channel": "email",
-    "message": "Hello from the event-driven system!"
-  }
-}
-
-
-Worker output will show:
+Expected worker output:
 
 ----- NEW NOTIFICATION -----
 User: user-123
@@ -77,7 +64,23 @@ Channel: email
 Message: Hello from the event-driven system!
 ----------------------------
 
-🛠️ Tech Stack
+🗂 Project Structure
+event-driven-notifications/
+│
+├── api/                  
+│   ├── main.py
+│   ├── requirements.txt
+│   └── Dockerfile
+│
+├── worker/               
+│   ├── worker.py
+│   ├── requirements.txt
+│   └── Dockerfile
+│
+├── docker-compose.yml    
+└── README.md
+
+🔧 Tech Stack
 
 Python 3.11
 
@@ -85,43 +88,52 @@ FastAPI
 
 RabbitMQ
 
-Docker
+Docker & Docker Compose
 
-Docker Compose
+🎯 Why Event-Driven?
 
-📌 Why Event-Driven?
+The API doesn’t wait for long-running operations
 
-Decouples API from heavy processing
+The system becomes more reliable under load
 
-Increases reliability with message buffering
+Worker services can scale horizontally
 
-Scales horizontally (multiple workers)
+This architecture is widely used for:
 
-Used in real systems for:
+Email/SMS services
 
-Email sending
+Background jobs
 
-SMS
+Payment processing
 
-Payment events
+Logging and audit pipelines
 
-Audit logs
+⏭️ Next Steps (Day 2 → Day 4 Roadmap)
+Day 2
 
-Async processing pipelines
+Retry logic
 
-🔜 Next Steps
+Structured logging
 
-Add retry mechanism
+Message TTL + DLX configuration
 
-Add DLQ (Dead Letter Queue)
+Day 3
 
-Add Redis or Postgres for persistence
+Full DLQ implementation
 
-Add real email/SMS providers (SendGrid / Twilio)
+Simulated failures
 
-Add metrics (Prometheus) & logs enrichment
+Worker error-handling improvements
 
-🧑‍💻 Author
+Day 4
+
+Multi-channel support (email, sms, push)
+
+Clean handler structure
+
+Channel-based routing
+
+👨‍💻 Author
 
 Abdalla Mady
 Software Developer & DevOps Engineer
